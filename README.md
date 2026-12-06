@@ -68,3 +68,7 @@ python tests/check_server.py
 
 - The **Score** button is not connected: the model that turns the aligned notes into a written score is still in training. Until then, export the MIDI and open it in MuseScore.
 - A phone layout. The page works on a phone but stacks the desktop panels.
+
+## Licence
+
+The code in this repository is under the [MIT licence](LICENSE). DuET and its weights are separate: they are not included here, and the weights are CC BY-NC 4.0 (non-commercial use only).
