@@ -16,11 +16,13 @@ The page shows two piano rolls on one timeline: the phrase as played (never chan
 - **Hands.** Mark notes left or right; the export has one track per hand.
 - **Check.** A list of the notes most likely to be wrong: very short when played, or played halfway between two grid lines. Press a row to go to the note.
 - **Auto-align** does note starts and note lengths in one press.
+- **Score.** Press **S** (or **Score**) for a lane under the Aligned roll that shows the aligned notes as an engraved piano score: a grand staff on the rolls' timeline, so each note sits under its bar. Right hand on the treble staff, left on the bass; notes with no hand split at middle C and are grey. A note not aligned yet is drawn in amber where it would land, a note to check in rose. Click a note on the staff to select it. On a short window the score takes the As played roll's place.
+- **Light or dark.** The menu at the top right. In dark, **Paper staff** keeps the score on white paper with black ink; turn it off for a dark staff.
 
 Under the rolls:
 
 - **Tempo:** the tempo at each beat. A spike means a beat mark is in the wrong place.
-- **Drift:** one stripe per note as played, cream when it sits on a grid line and dark when it falls between two. A phrase whose bar lines fit reads mostly cream.
+- **Drift:** one stripe per note as played, in the aligned colour when it sits on a grid line, amber a quarter of a step off, rose halfway between two. A phrase whose bar lines fit reads mostly in the aligned colour.
 - **Phrase:** the whole phrase, with a window over the part the rolls show. Click or drag in it to move the view.
 
 To work on some bars only, drag along the bar numbers. Every button's tooltip says what it does and its shortcut key. **Export MIDI** downloads the aligned file: notes sit exactly on the grid, and a tempo per beat keeps your timing.
@@ -58,6 +60,8 @@ The weights (`Wayne42/DuET` on Hugging Face) download on first use. They are lic
 | `index.html` | The whole page: markup, styles and code in one file. It is also the website. |
 | `aligner.py` | The local server: serves the page, saves sessions, runs DuET. Standard library only. |
 | `duet_bars.py` | Turns DuET's score into beats, bar lines and a time signature. Runs in DuET's virtualenv. |
+| `fonts/` | Bravura, the music font the score lane is engraved with ([SIL Open Font License](fonts/Bravura-OFL.txt)). |
+| `docs/score-view-proposal.html` | The design proposal for the score lane and the light and dark looks. |
 | `tests/check_server.py` | Checks the server: serves, saves, reopens, refuses bad requests, and the DuET route. |
 
 ```
@@ -66,9 +70,9 @@ python tests/check_server.py
 
 ## Not there yet
 
-- The **Score** button is not connected: the model that turns the aligned notes into a written score is still in training. Until then, export the MIDI and open it in MuseScore.
+- **Fix with the model** is not connected: the model that turns the aligned notes into a finished written score is still in training. The Score lane shows the aligned notes as they are, with no spelling or voicing fixes from a model; for a printed score, export the MIDI and open it in MuseScore.
 - A phone layout. The page works on a phone but stacks the desktop panels.
 
 ## Licence
 
-The code in this repository is under the [MIT licence](LICENSE). DuET and its weights are separate: they are not included here, and the weights are CC BY-NC 4.0 (non-commercial use only).
+The code in this repository is under the [MIT licence](LICENSE). Bravura is by Steinberg, under the SIL Open Font License. DuET and its weights are separate: they are not included here, and the weights are CC BY-NC 4.0 (non-commercial use only).

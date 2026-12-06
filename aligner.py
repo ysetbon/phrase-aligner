@@ -45,6 +45,7 @@ from urllib.parse import parse_qs, urlparse
 
 ROOT = Path(__file__).resolve().parent
 PAGE = ROOT / "index.html"
+FONT = ROOT / "fonts" / "bravura.woff2"
 DUET_SCRIPT = ROOT / "duet_bars.py"
 DUET_TIMEOUT = 600
 MAX_BODY = 32 * 1024 * 1024
@@ -207,6 +208,8 @@ def make_handler(folder: Path, duet: Duet):
                 url = urlparse(self.path)
                 if url.path in ("/", "/index.html"):
                     return self.reply(200, PAGE.read_bytes(), "text/html; charset=utf-8")
+                if url.path == "/fonts/bravura.woff2":      # the music font the score lane is drawn with
+                    return self.reply(200, FONT.read_bytes(), "font/woff2")
                 if url.path == "/api/info":
                     try:
                         shown = folder.relative_to(ROOT).as_posix()

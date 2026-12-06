@@ -39,6 +39,8 @@ def main():
         try:
             status, page = call(base, "/")
             assert status == 200 and b"Phrase Aligner" in page, "the page is served"
+            status, font = call(base, "/fonts/bravura.woff2")
+            assert status == 200 and font[:4] == b"wOF2", "the music font is served"
             status, info = call(base, "/api/info")
             assert status == 200 and json.loads(info) == dict(app="phrase-aligner", model=False, save_dir=str(folder),
                                                               duet="off"), info
