@@ -5,26 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Score view proposal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Noto+Music&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:"Bravura";font-display:block;src:url(fonts/bravura.woff2) format("woff2")}
 /* VOICE work: a design proposal for the aligner's owner, calm and exact
    IDEA the aligner itself, one lane taller: the page is the app's Dusk canvas with a staff added under the rolls
    PICTURE a working mock of the canvas drawn from the example phrase: rolls plus a grand staff, in three layouts
    COLOUR the app's own Dusk tokens: slate ground, ember for aligned and selected, cream hairlines, paper for the staff
-   TYPE Instrument Serif titles, Instrument Sans text, DM Mono figures, Noto Music for clefs and rests
+   TYPE EB Garamond titles and score text, as in a printed edition; Instrument Sans text, DM Mono figures; Bravura for the music
    LAYOUT title and recommendation across the top, the mock full width beneath; below, comparison, method, plan */
 :root{color-scheme:dark;--bg:#131b1f;--panel:#1d292f;--raised:#283840;--surface:#1a252a;--line:#364850;--ink:#ece5d8;--dim:#94a4a7;
   --accent:#e5653b;--on-accent:#24100a;--glow:#ffb580;--cream:#f3dcae;--flag:#63d6c4;
-  --serif:"Instrument Serif",Georgia,serif;--sans:"Instrument Sans","Helvetica Neue",Arial,sans-serif;--mono:"DM Mono",Consolas,monospace}
+  --serif:"Instrument Serif",Georgia,serif;--book:"EB Garamond",Garamond,"Times New Roman",serif;--sans:"Instrument Sans","Helvetica Neue",Arial,sans-serif;--mono:"DM Mono",Consolas,monospace}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:16px/1.55 var(--sans);overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
 header.top{padding:clamp(24px,4vw,44px) 0 18px;background:radial-gradient(80% 200% at 0% 0%,rgba(229,101,59,.2),transparent 60%)}
-h1{font:italic 400 clamp(34px,5vw,50px)/1.05 var(--serif);letter-spacing:-.01em;color:var(--cream);margin:0 0 12px;text-wrap:balance}
+h1{font:500 clamp(36px,5.2vw,54px)/1.05 var(--book);letter-spacing:-.01em;color:var(--cream);margin:0 0 12px;text-wrap:balance}
 .lede{max-width:68ch;margin:0;font-size:17px}
 .lede b{color:var(--cream)}
-h2{font:italic 400 clamp(26px,3.4vw,34px)/1.1 var(--serif);color:var(--cream);margin:0 0 14px;text-wrap:balance}
+h2{font:500 clamp(28px,3.6vw,36px)/1.1 var(--book);color:var(--cream);margin:0 0 14px;text-wrap:balance}
 h3{font:600 16px/1.3 var(--sans);margin:0 0 6px;color:var(--ink)}
 section{padding:clamp(28px,4vw,52px) 0;border-top:1px solid var(--line)}
 p{margin:0 0 12px}
@@ -190,7 +191,7 @@ footer{padding:22px 0 40px;color:var(--dim);font-size:14px;border-top:1px solid 
       <tr><td data-l="Where">Top bar <code>.tools</code></td><td data-l="Change">A <code>#scoreBtn</code> toggle with a staff icon, key S. <code>S.score</code> goes into the session JSON and the local autosave.</td><td data-l="Size">~15 lines</td></tr>
       <tr><td data-l="Where"><code>layout()</code></td><td data-l="Change">When on, reserve a lane of about 15 staff spaces (≈130 px) under <code>LB</code>; the rolls share what is left. Under ~620 px of canvas, take the As played slot instead.</td><td data-l="Size">~10 lines</td></tr>
       <tr><td data-l="Where">New <code>notation()</code></td><td data-l="Change">Notes to staff events: pieces, ties, rests, beams, accidentals. Cached on the <code>snapshot()</code> string, so it rebuilds only after an edit.</td><td data-l="Size">~180 lines</td></tr>
-      <tr><td data-l="Where">New <code>drawScore(L)</code></td><td data-l="Change">Draws on the same canvas through <code>xOf(timeOf(beat))</code>; clef and time signature sit in the key strip. Noto Music for clefs and rests, added to the existing Google Fonts link.</td><td data-l="Size">~130 lines</td></tr>
+      <tr><td data-l="Where">New <code>drawScore(L)</code></td><td data-l="Change">Draws on the same canvas through <code>xOf(timeOf(beat))</code>; clef and time signature sit in the key strip. Engraved like a printed edition: Bravura, the SMuFL reference font (SIL OFL), for heads, flags, rests, clefs and time signatures, with its own line weights (staff line 0.13, stem 0.12, beam 0.5 staff spaces); EB Garamond for bar numbers and the tempo mark. The 247 KB font file sits beside <code>index.html</code>, so it works offline from <code>aligner.py</code>.</td><td data-l="Size">~130 lines</td></tr>
       <tr><td data-l="Where"><code>noteAt()</code> and pointer</td><td data-l="Change">Note heads recorded while drawing; a click selects, a drag in the lane scrolls. No dragging notes on the staff in the first version: the roll stays the editor.</td><td data-l="Size">~20 lines</td></tr>
       <tr><td data-l="Where">Right rail, Score</td><td data-l="Change">Paper or Dusk staff, Export MusicXML. The "Fix with the model" button stays for later; the README's "Not there yet" line changes.</td><td data-l="Size">~60 lines</td></tr>
     </tbody>
@@ -200,20 +201,19 @@ footer{padding:22px 0 40px;color:var(--dim);font-size:14px;border-top:1px solid 
 <section>
   <h2>Decisions for you</h2>
   <div class="qs">
-    <div class="q"><h3>Paper or Dusk staff?</h3><p>Compare them in the mock.</p><p class="mine">My pick: Paper. It reads as a score at a glance, and an ember selection stands out on it.</p></div>
+    <div class="q"><h3>Paper or Dusk staff?</h3><p>Compare them in the mock.</p><p class="mine">My pick: Paper, white and black like a printed edition. It reads as a score at a glance, and an ember selection stands out on it.</p></div>
     <div class="q"><h3>Unmarked notes</h3><p>Split at C4 on the fly, or one staff until hands are marked?</p><p class="mine">My pick: split at C4, drawn grey, so the score is never empty.</p></div>
     <div class="q"><h3>Edit on the staff?</h3><p>Dragging a head up or down to change pitch, or a value from the staff.</p><p class="mine">My pick: not at first. The roll edits, the staff checks.</p></div>
     <div class="q"><h3>The drawer</h3><p>Worth a second layout for reading the whole phrase before export, or is MuseScore enough for that?</p><p class="mine">My pick: build the lane, then decide after using it on real phrases.</p></div>
   </div>
 </section>
 </div>
-<footer><div class="wrap">A proposal for <a href="https://github.com/ysetbon/phrase-aligner" style="color:var(--cream)">ysetbon/phrase-aligner</a>. The mock is drawn by this page; nothing is changed in the aligner yet.</div></footer>
+<footer><div class="wrap">A proposal for <a href="https://github.com/ysetbon/phrase-aligner" style="color:var(--cream)">ysetbon/phrase-aligner</a>. The mock is drawn by this page; nothing is changed in the aligner yet. Music font: Bravura © Steinberg Media Technologies, SIL Open Font License 1.1.</div></footer>
 
 <script>
 {
 const $=id=>document.getElementById(id);
 const fig=$("fig"),cv=$("cv"),cx=cv.getContext("2d");
-const MF='"Noto Music"';
 /* the example phrase, as the aligner builds it (left hand an octave lower) */
 const MEL=[[76,0,1],[79,1,1],[84,2,1.5],[83,3.5,.5],[81,4,1],[77,5,1],[74,6,2],[76,8,.5],[77,8.5,.5],[79,9,1],[81,10,1],[79,11,1],[76,12,3],
   [72,16,1],[76,17,1],[81,18,1.5],[79,19.5,.5],[77,20,1],[81,21,1],[84,22,2],[86,24,.5],[84,24.5,.5],[83,25,1],[79,26,1],[74,27,1],[72,28,4]];
@@ -255,56 +255,58 @@ for(const st of ["R","L"])for(let bar=0;bar<8;bar++){const iv=SEG.filter(s=>s.st
 
 /* state */
 const ST={score:true,mode:"lane",ink:"paper",sel:null,hover:null,playT:-1};
-const PAL={paper:{bg:"#efe7d6",ink:"#1d292f",line:"rgba(29,41,47,.55)",sel:"#d9531f",play:"#e5653b",flag:"#14907f",band:"rgba(229,101,59,.16)"},
-  dusk:{bg:"#18232a",ink:"#ece5d8",line:"rgba(236,229,216,.42)",sel:"#ffb580",play:"#e5653b",flag:"#63d6c4",band:"rgba(229,101,59,.2)"}};
+const PAL={paper:{bg:"#fcfbf7",ink:"#141414",staff:"rgba(20,20,20,.82)",sel:"#c8461b",play:"#e5653b",flag:"#11877a",band:"rgba(229,101,59,.12)"},
+  dusk:{bg:"#18232a",ink:"#ece5d8",staff:"rgba(236,229,216,.62)",sel:"#ffb580",play:"#e5653b",flag:"#63d6c4",band:"rgba(229,101,59,.2)"}};
 const C={panel:"#1d292f",raised:"#283840",surface:"#1a252a",row:"#151e23",line:"#364850",ink:"#ece5d8",dim:"#94a4a7",accent:"#e5653b",ghost:"#7c9097",cream:"#f3dcae",flag:"#63d6c4",glow:"#ffb580",bar:"rgba(243,220,174,.5)",beat:"rgba(243,220,174,.15)",grid:"rgba(243,220,174,.05)"};
-const KW=48,RH=22,LH=20,LO=40,HI=88;
+const KW=48,RH=22,LH=20,HD=56,LO=40,HI=88;
 let W=0,H=0,g=7,hits=[],xOf=t=>t;
 const NAMES=["C","C♯","D","E♭","E","F","F♯","G","A♭","A","B♭","B"],pname=p=>NAMES[p%12]+(Math.floor(p/12)-1);
 const VNAME={4:"whole note",3:"dotted half",2:"half note",1.5:"dotted quarter",1:"quarter note",.5:"eighth note",.25:"sixteenth note"};
 
-/* glyphs, scaled from their measured ink so any font metrics work */
-let GL={};
-function glyph(ch,hSp,x,yTop,col){let m=GL[ch];if(!m){cx.font=`100px ${MF}`;const t=cx.measureText(ch);m=GL[ch]={a:t.actualBoundingBoxAscent,h:Math.max(1,t.actualBoundingBoxAscent+t.actualBoundingBoxDescent),l:t.actualBoundingBoxLeft};}
-  const f=100*hSp*g/m.h;cx.font=`${f}px ${MF}`;cx.fillStyle=col;cx.textBaseline="alphabetic";cx.fillText(ch,x+m.l*f/100,yTop+m.a*f/100);}
+/* engraving: Bravura (the SMuFL reference font). Glyphs are drawn at 4 staff spaces to the em, so each sits on its
+   staff position by its own origin; line weights are Bravura's engravingDefaults, in staff spaces. */
+const SM={head:"",half:"",whole:"",gClef:"",fClef:"",brace:"",rW:"",rH:"",rQ:"",r8:"",fU:"",fD:"",sharp:"",dot:"",t4:"",met:""};
+const ED={staff:.13,stem:.12,beam:.5,ledger:.16,ledgerExt:.4,thin:.16,thick:.5,sep:.4,tie:.22,stemLen:3.5};
+const TXT="'EB Garamond',Garamond,'Times New Roman',serif";
+function sm(ch,x,y,col,k=1){cx.font=`${4*g*k}px Bravura`;cx.fillStyle=col;cx.textBaseline="alphabetic";cx.textAlign="left";cx.fillText(ch,x,y);}
+const wt=k=>Math.max(1,k*g);
 function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h);}
-function head(x,y,l,col,small){const whole=l>=4-1e-6,open=l>=2-1e-6,rx=g*(small?.42:whole?.78:.62),ry=g*(small?.32:.45);
-  cx.save();cx.translate(x,y);cx.rotate(whole?0:-.35);cx.beginPath();cx.ellipse(0,0,rx,ry,0,0,7);cx.fillStyle=col;cx.fill();
-  if(open){cx.globalCompositeOperation="destination-out";cx.beginPath();cx.ellipse(0,0,rx*(whole?.5:.62),ry*.48,whole?.9:-.25,0,7);cx.fill();}
-  cx.restore();return rx;}
 
-/* one grand staff: T = treble top line, xm(beat) = note's left edge, bars [b0,b1) */
+/* one grand staff: T = treble top line, xm(beat) = where a note's time falls, bl(k) = bar line k, bars [b0,b1) */
 function music(o){const P=PAL[ST.ink],DG=4.6*g,yT=s=>o.T+4*g-(s-37)*g/2,yB=s=>o.T+8*g+DG-(s-25)*g/2,Y=(st,s)=>st==="R"?yT(s):yB(s);
-  const tops=[o.T,o.T+4*g+DG];cx.fillStyle=P.bg;cx.fillRect(o.bx0,o.top,o.bx1-o.bx0,o.h);
-  if(o.band){cx.fillStyle=P.band;cx.fillRect(o.band[0],o.T-2*g,o.band[1]-o.band[0],8*g+DG+4*g);}
-  cx.strokeStyle=P.line;cx.lineWidth=1;cx.beginPath();for(const t of tops)for(let i=0;i<5;i++){const y=Math.round(t+i*g)+.5;cx.moveTo(o.x0,y);cx.lineTo(o.x1,y);}cx.stroke();
-  cx.strokeStyle=P.ink;cx.lineWidth=1.2;cx.beginPath();for(let k=o.b0;k<=o.b1;k++){const x=k===o.b0?o.x0+.5:Math.round(o.xm(k*4))-2.5;cx.moveTo(x,o.T);cx.lineTo(x,o.T+8*g+DG);}cx.stroke();
-  if(o.b1===8){const x=Math.round(o.xm(32))-2.5;cx.lineWidth=3;cx.beginPath();cx.moveTo(x+2,o.T);cx.lineTo(x+2,o.T+8*g+DG);cx.stroke();}
-  glyph("\u{1D11E}",7.2,o.cx,o.T-1.7*g,P.ink);glyph("\u{1D122}",3.4,o.cx+1,tops[1]-.1*g,P.ink);
-  cx.fillStyle=P.ink;cx.font=`700 ${2.6*g}px Georgia,serif`;cx.textAlign="center";cx.textBaseline="middle";
-  for(const t of tops){cx.fillText("4",o.cx+3.6*g,t+g*1.05);cx.fillText("4",o.cx+3.6*g,t+g*3.05);}cx.textAlign="left";
-  const inR=b=>b>=o.b0*4-1e-6&&b<o.b1*4-1e-6,rxN=g*.62,HX=s=>o.xm(s.b)+rxN+2;
+  const tops=[o.T,o.T+4*g+DG],bot=o.T+8*g+DG,tw=wt(ED.thin),sw=wt(ED.stem);
+  cx.fillStyle=P.bg;cx.fillRect(0,Math.floor(o.top),W,Math.ceil(o.h)+2);
+  if(o.band){cx.fillStyle=P.band;cx.fillRect(o.band[0],o.T-2.6*g,o.band[1]-o.band[0],bot-o.T+5.2*g);}
+  cx.fillStyle=P.staff;const lw=wt(ED.staff);for(const t of tops)for(let i=0;i<5;i++)cx.fillRect(o.x0,Math.round(t+i*g)-lw/2,o.x1-o.x0,lw);
+  cx.fillStyle=P.ink;const bf=(bot-o.T)*4/3.988;cx.font=`${bf}px Bravura`;cx.textBaseline="alphabetic";cx.textAlign="left";cx.fillText(SM.brace,o.x0-.33/4*bf-.35*g,bot);
+  cx.fillRect(o.x0,o.T,tw,bot-o.T);
+  for(let k=o.b0+1;k<o.b1;k++)cx.fillRect(o.bl(k)-tw/2,o.T,tw,bot-o.T);
+  const xe=o.bl(o.b1);if(o.b1===8){cx.fillRect(xe-ED.thick*g,o.T,ED.thick*g,bot-o.T);cx.fillRect(xe-(ED.thick+ED.sep)*g-tw,o.T,tw,bot-o.T);}else cx.fillRect(xe-tw,o.T,tw,bot-o.T);
+  const cl=o.x0+.6*g;sm(SM.gClef,cl,o.T+3*g,P.ink);sm(SM.fClef,cl,tops[1]+g,P.ink);
+  if(o.time){const tx=cl+2.74*g+.8*g;for(const t of tops){sm(SM.t4,tx,t+g,P.ink);sm(SM.t4,tx,t+3*g,P.ink);}}
+  if(o.num){cx.font=`italic ${Math.round(1.8*g)}px ${TXT}`;cx.fillStyle=P.ink;cx.textBaseline="alphabetic";cx.fillText(String(o.num),o.x0+.2*g,o.T-1.8*g);}
+  const inR=b=>b>=o.b0*4-1e-6&&b<o.b1*4-1e-6,HX=s=>o.xm(s.b)+.45*g,HW=1.18*g,mid=st=>Y(st,MID[st]);
   const col=s=>{const n=s.n;if(ST.sel===n.id)return P.sel;if(ST.playT>=n.t0&&ST.playT<n.t1)return P.play;if(n.stray)return P.flag;return ST.hover===n.id?P.sel:P.ink;};
-  for(const r of RESTS){if(!inR(r.b))continue;const x=o.xm(r.b)+2,t=r.st==="R"?tops[0]:tops[1];cx.fillStyle=P.ink;
-    if(r.l>=2-1e-6){const y=r.l>=4-1e-6?t+g:t+2*g-.5*g;cx.fillRect(x+(r.l>=4?g:0),y,1.2*g,.5*g);}
-    else if(r.l>=1-1e-6)glyph("\u{1D13D}",2.8,x,t+.6*g,P.ink);else glyph("\u{1D13E}",1.9,x,t+1*g,P.ink);}
-  for(const s of SEG){if(!inR(s.b))continue;const x=HX(s),y=Y(s.st,s.s),c=col(s),top=s.st==="R"?37:25,small=!!s.n.stray;
-    cx.strokeStyle=P.ink;cx.lineWidth=1;cx.beginPath();
-    for(let k=top+10;k<=s.s;k+=2){cx.moveTo(x-g*1.05,Math.round(Y(s.st,k))+.5);cx.lineTo(x+g*1.05,Math.round(Y(s.st,k))+.5);}
-    for(let k=top-2;k>=s.s;k-=2){cx.moveTo(x-g*1.05,Math.round(Y(s.st,k))+.5);cx.lineTo(x+g*1.05,Math.round(Y(s.st,k))+.5);}cx.stroke();
-    const rx=head(x,y,s.l,c,small);hits.push({x:x-rx-2,y:y-g,w:2*rx+4,h:2*g,id:s.n.id});
-    if(small){glyph("♯",2.4,x-rx-g*1.3,y-1.2*g,c);continue;}
-    if(near(s.l,1.5)||near(s.l,3)||near(s.l,.75)){cx.fillStyle=c;cx.beginPath();cx.arc(x+rx+g*.55,y-((s.s-top)%2===0?g/2:0),g*.17,0,7);cx.fill();}
-    if(s.l<4-1e-6&&!s.beam){const sx=s.up?x+rx*.9:x-rx*.9,ym=Y(s.st,MID[s.st]),ey=s.up?Math.min(y-3.4*g,ym):Math.max(y+3.4*g,ym);
-      cx.strokeStyle=c;cx.lineWidth=1.15;cx.beginPath();cx.moveTo(sx,y);cx.lineTo(sx,ey);cx.stroke();
-      if(s.l<1-1e-6){const d=s.up?1:-1;cx.fillStyle=c;cx.beginPath();cx.moveTo(sx,ey);cx.bezierCurveTo(sx+.2*g,ey+d*1.3*g,sx+1.7*g,ey+d*1.7*g,sx+1.1*g,ey+d*3.1*g);cx.bezierCurveTo(sx+1.25*g,ey+d*2.2*g,sx+.6*g,ey+d*1.9*g,sx,ey+d*1.25*g);cx.fill();}}
-    if(s.next&&inR(s.next.b)){const x2=HX(s.next),dn=s.up?1:-1,y0=y+dn*g*.75,mx=(x+x2)/2;cx.fillStyle=c;cx.beginPath();cx.moveTo(x+rx*.6,y0);
-      cx.quadraticCurveTo(mx,y0+dn*1.4*g,x2-rx*.6,y0);cx.quadraticCurveTo(mx,y0+dn*1.05*g,x+rx*.6,y0);cx.fill();}}
-  for(const gr of BEAMS){if(!inR(gr[0].b))continue;const up=gr[0].up,xs=gr.map(s=>HX(s)+(up?1:-1)*rxN*.9),ys=gr.map(s=>Y(s.st,s.s)),d=up?-1:1;
-    const k=Math.max(-.18,Math.min(.18,(ys[1]-ys[0])/(xs[1]-xs[0]||1))),c0=up?Math.min(...ys.map((y,i)=>y-3.2*g-k*(xs[i]-xs[0]))):Math.max(...ys.map((y,i)=>y+3.2*g-k*(xs[i]-xs[0])));
-    const by=x=>c0+k*(x-xs[0]),cc=col(gr[0]);
-    gr.forEach((s,i)=>{cx.strokeStyle=col(s);cx.lineWidth=1.15;cx.beginPath();cx.moveTo(xs[i],ys[i]);cx.lineTo(xs[i],by(xs[i]));cx.stroke();});
-    cx.fillStyle=cc;cx.beginPath();cx.moveTo(xs[0]-.6,by(xs[0]));cx.lineTo(xs[1]+.6,by(xs[1]));cx.lineTo(xs[1]+.6,by(xs[1])-d*.48*g);cx.lineTo(xs[0]-.6,by(xs[0])-d*.48*g);cx.closePath();cx.fill();}}
+  for(const r of RESTS){if(!inR(r.b))continue;const x=o.xm(r.b)+.45*g,t=r.st==="R"?tops[0]:tops[1];
+    if(r.l>=4-1e-6){const k=Math.floor(r.b/4);sm(SM.rW,(o.bl(k)+o.bl(k+1))/2-.56*g,t+g,P.ink);}
+    else sm(r.l>=2-1e-6?SM.rH:r.l>=1-1e-6?SM.rQ:SM.r8,x,t+2*g,P.ink);}
+  for(const s of SEG){if(!inR(s.b))continue;const x=HX(s),y=Y(s.st,s.s),c=col(s),top=s.st==="R"?37:25,cue=!!s.n.stray,k=cue?.7:1,
+      w=(s.l>=4-1e-6?1.688:1.18)*g*k,lgw=wt(ED.ledger),ext=ED.ledgerExt*g*k;
+    cx.fillStyle=P.ink;for(let q=top+10;q<=s.s;q+=2)cx.fillRect(x-ext,Math.round(Y(s.st,q))-lgw/2,w+2*ext,lgw);
+    for(let q=top-2;q>=s.s;q-=2)cx.fillRect(x-ext,Math.round(Y(s.st,q))-lgw/2,w+2*ext,lgw);
+    sm(s.l>=4-1e-6?SM.whole:s.l>=2-1e-6?SM.half:SM.head,x,y,c,k);hits.push({x:x-2,y:y-.8*g,w:w+4,h:1.6*g,id:s.n.id});
+    if(cue){sm(SM.sharp,x-1.0*g*k-.3*g,y,c,k);continue;}
+    if(near(s.l,1.5)||near(s.l,3)||near(s.l,.75))sm(SM.dot,x+w+.35*g,y-((s.s-top)%2===0?g/2:0),c);
+    if(s.l<4-1e-6&&!s.beam){const sx=s.up?x+HW-sw/2:x+sw/2,y0=y+(s.up?-.168:.168)*g,ey=s.up?Math.min(y-ED.stemLen*g,mid(s.st)):Math.max(y+ED.stemLen*g,mid(s.st));
+      cx.fillStyle=c;cx.fillRect(sx-sw/2,Math.min(y0,ey),sw,Math.abs(ey-y0));
+      if(s.l<1-1e-6)sm(s.up?SM.fU:SM.fD,sx-sw/2,ey,c);}
+    if(s.next&&inR(s.next.b)){const dn=s.up?1:-1,xa=x+HW*.8,xb=HX(s.next)+HW*.2,ya=y+dn*.55*g,hgt=Math.min(1.1*g,.45*g+.06*(xb-xa));
+      cx.fillStyle=c;cx.beginPath();cx.moveTo(xa,ya);cx.quadraticCurveTo((xa+xb)/2,ya+dn*2*hgt,xb,ya);cx.quadraticCurveTo((xa+xb)/2,ya+dn*2*(hgt-ED.tie*g),xa,ya);cx.fill();}}
+  for(const gr of BEAMS){if(!inR(gr[0].b))continue;const up=gr[0].up,xs=gr.map(s=>up?HX(s)+HW-sw/2:HX(s)+sw/2),ys=gr.map(s=>Y(s.st,s.s));
+    const dx=xs[1]-xs[0]||1,k=Math.max(-g,Math.min(g,(ys[1]-ys[0])*.5))/dx,
+      c0=up?Math.min(...ys.map((y,i)=>y-ED.stemLen*g-k*(xs[i]-xs[0]))):Math.max(...ys.map((y,i)=>y+ED.stemLen*g-k*(xs[i]-xs[0]))),by=x=>c0+k*(x-xs[0]);
+    gr.forEach((s,i)=>{const y0=ys[i]+(up?-.168:.168)*g;cx.fillStyle=col(s);cx.fillRect(xs[i]-sw/2,Math.min(y0,by(xs[i])),sw,Math.abs(by(xs[i])-y0));});
+    const a=xs[0]-sw/2,b=xs[1]+sw/2,th=(up?1:-1)*ED.beam*g;cx.fillStyle=col(gr[0]);cx.beginPath();cx.moveTo(a,by(a));cx.lineTo(b,by(b));cx.lineTo(b,by(b)+th);cx.lineTo(a,by(a)+th);cx.closePath();cx.fill();}}
 
 /* the rolls, as in the app */
 function laneHead(y,title,note,pill){cx.fillStyle=C.panel;cx.fillRect(0,y,W,LH);cx.strokeStyle=C.line;cx.lineWidth=1;cx.beginPath();cx.moveTo(0,y+.5);cx.lineTo(W,y+.5);cx.moveTo(0,y+LH-.5);cx.lineTo(W,y+LH-.5);cx.stroke();
@@ -332,27 +334,29 @@ function playhead(y0,y1){if(ST.playT<0)return;const x=xOf(ST.playT);cx.strokeSty
 
 function size(){W=fig.clientWidth;const m=ST.score?ST.mode:"none",narrow=W<600;
   let h=narrow?470:560;if(m==="swap")h=narrow?430:500;
-  if(m==="drawer"){const bps=W>=900?8:W>=560?4:2;h=(narrow?240:300)+LH+(8/bps)*(19.6*6.5)+8;}
+  if(m==="drawer"){const bps=W>=900?8:W>=560?4:2;h=(narrow?240:300)+LH+HD+(8/bps)*(19.6*6.5)+8;}
   if(Math.abs(fig.clientHeight-h)>1)fig.style.height=h+"px";H=h;const d=window.devicePixelRatio||1;cv.width=Math.round(W*d);cv.height=Math.round(H*d);cx.setTransform(d,0,0,d,0,0);}
 function draw(){if(!W)return;hits=[];const m=ST.score?ST.mode:"none";cx.clearRect(0,0,W,H);cx.fillStyle=C.surface;cx.fillRect(0,0,W,H);
   const tA=BT[0]-.35,tB=BT[32]+.3,pps=(W-KW-8)/(tB-tA);xOf=t=>KW+(t-tA)*pps;
   const xmT=b=>xOf(tOfB(b)),P=PAL[ST.ink];
-  const lane=(top,h,label)=>{g=Math.min(8,Math.max(5.5,(h-LH)/18.5));laneHead(top,"SCORE",label,"NEW");const T=top+LH+3.2*g;
+  const lane=(top,h,label)=>{g=Math.min(8,Math.max(5.5,(h-LH)/18));laneHead(top,"SCORE",label,"NEW");const T=top+LH+3.4*g,bl=k=>xmT(k*4)-1;
     const pb=ST.playT>=0?Math.floor(bOfT(ST.playT)/4):-1;
-    music({top:top+LH,h:h-LH,bx0:0,bx1:W,T,x0:0,x1:W,cx:4,xm:xmT,b0:0,b1:8,band:pb>=0&&pb<8?[xmT(pb*4)-2,xmT(pb*4+4)-2]:null});
-    cx.fillStyle="rgba(0,0,0,0)";};
+    music({top:top+LH,h:h-LH,T,x0:13,x1:bl(8),xm:xmT,bl,b0:0,b1:8,time:true,band:pb>=0&&pb<8?[bl(pb),bl(pb+1)]:null});};
   if(m==="none"||m==="lane"){const sh=m==="lane"?(W<600?132:150):0,rh=(H-RH-2*LH-sh)/2;ruler();
     laneHead(RH,"AS PLAYED","reference, does not change");roll(RH+LH,rh,false);laneHead(RH+LH+rh,"ALIGNED","edit here");roll(RH+2*LH+rh,rh,true);
     if(sh)lane(RH+2*LH+2*rh,sh,"from the aligned roll, same time axis");playhead(0,H);}
   else if(m==="swap"){const sh=W<600?140:170,rh=H-RH-2*LH-sh;ruler();lane(RH,sh+LH,"in place of As played");laneHead(RH+LH+sh,"ALIGNED","edit here");roll(RH+2*LH+sh,rh,true);playhead(0,H);}
   else{const top=W<600?240:300,rh=(top-RH-2*LH)/2;ruler();laneHead(RH,"AS PLAYED","reference, does not change");roll(RH+LH,rh,false);laneHead(RH+LH+rh,"ALIGNED","edit here");roll(RH+2*LH+rh,rh,true);playhead(0,top);
     laneHead(top,"SCORE","bars evenly spaced, the whole phrase","NEW");cx.fillStyle=C.dim;rr(W/2-14,top+3,28,3,1.5);cx.fill();
-    g=6.5;const bps=W>=900?8:W>=560?4:2,sysH=19.6*g,L0=64,R0=W-14,bw=(R0-L0)/bps;
+    g=6.5;const bps=W>=900?8:W>=560?4:2,sysH=19.6*g,x0=16,L0=x0+6.9*g,R0=W-14,bw=(R0-L0)/bps,ht=top+LH;
+    cx.fillStyle=P.bg;cx.fillRect(0,ht,W,HD);cx.fillStyle=P.ink;cx.textAlign="center";cx.textBaseline="alphabetic";
+    cx.font=`500 ${W<600?19:23}px ${TXT}`;cx.fillText("Example phrase",W/2,ht+27);cx.font=`italic 13px ${TXT}`;cx.fillText("as aligned, before the model",W/2,ht+45);
+    cx.textAlign="right";cx.font=`15px ${TXT}`;if(W>=600)cx.fillText("Phrase Aligner",R0,ht+27);cx.textAlign="left";
+    sm(SM.met,x0,ht+HD-3,P.ink,.85);cx.font=`600 15px ${TXT}`;cx.fillText("= 94",x0+1.55*g,ht+HD-3);
     const sel=ST.sel?byId.get(ST.sel):null,hb=ST.playT>=0?Math.floor(bOfT(ST.playT)/4):sel?Math.floor(sel.b/4):-1;
-    for(let sy=0;sy<8/bps;sy++){const b0=sy*bps,b1=b0+bps,xm=b=>{const k=Math.min(b1-1,Math.floor(b/4+1e-9));return L0+(k-b0)*bw+8+(b-k*4)/4*(bw-18);},
-      xw=b=>b>=b1*4-1e-6?L0+bps*bw:xm(b),sT=top+LH+sy*sysH,T=sT+4.2*g,band=hb>=b0&&hb<b1?[xw(hb*4)-2.5,xw(hb*4+4)-2.5]:null;
-      music({top:sT,h:sysH+(sy===8/bps-1?8:0),bx0:0,bx1:W,T,x0:14,x1:R0-2,cx:18,xm:xw,b0,b1,band});
-      cx.fillStyle=P.line;cx.font="500 10px 'DM Mono',monospace";cx.textBaseline="alphabetic";cx.fillText(String(b0+1),16,T-2.6*g);}}
+    for(let sy=0;sy<8/bps;sy++){const b0=sy*bps,b1=b0+bps,xm=b=>{const k=Math.min(b1-1,Math.floor(b/4+1e-9)),pad=k===b0?2:.9*g;return L0+(k-b0)*bw+pad+(b-k*4)/4*(bw-pad-1.6*g);},
+      bl=k=>L0+(k-b0)*bw,sT=ht+HD+sy*sysH,T=sT+4.2*g,band=hb>=b0&&hb<b1?[hb===b0?L0-4:bl(hb),bl(hb+1)]:null;
+      music({top:sT,h:sysH+(sy===8/bps-1?8:0),T,x0,x1:R0,xm,bl,b0,b1,band,time:sy===0,num:sy>0?b0+1:null});}}
 }
 
 /* interaction */
@@ -391,7 +395,7 @@ $("play").onclick=togglePlay;
 
 const ro=new ResizeObserver(()=>{size();draw();});ro.observe(fig);
 size();draw();
-if(document.fonts){document.fonts.load(`40px ${MF}`,"\u{1D11E}\u{1D122}\u{1D13D}\u{1D13E}♯").then(()=>{GL={};draw();}).catch(()=>{});document.fonts.ready.then(()=>{GL={};draw();});}
+if(document.fonts){Promise.all([document.fonts.load("28px Bravura","\uE050"),document.fonts.load(`20px ${TXT}`,"Example"),document.fonts.load(`italic 13px ${TXT}`,"as")]).then(draw,draw);document.fonts.ready.then(draw);}
 }
 </script>
 </body>
