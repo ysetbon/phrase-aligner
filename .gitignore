@@ -1,0 +1,9 @@
+# Saved phrases (your own MIDI files): never committed
+sessions/
+
+__pycache__/
+*.pyc
+.venv*/
+venv/
+.DS_Store
+.env
