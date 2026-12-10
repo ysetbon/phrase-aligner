@@ -124,6 +124,14 @@ input[type=checkbox]{accent-color:var(--accent);width:14px;height:14px;margin:0}
 /* roll */
 #wrap{grid-area:roll;position:relative;min-height:0;background:var(--surface);overflow:hidden}
 canvas{display:block;width:100%;height:100%;touch-action:none}
+/* nothing open yet: one line and one button over the empty rolls */
+#empty{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+#empty[hidden]{display:none}
+#empty>div{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:360px;text-align:center;padding:22px 26px;
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 24px rgba(10,20,30,.12)}
+#empty h2{margin:0;font:italic 400 26px/1.1 var(--font-display);color:var(--ink)}
+#empty p{margin:0;font-size:13px;color:var(--dim)}
+#emptyOpen{height:36px;padding:0 18px;border-radius:9px;background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600;font-size:13px}
 #wrap.drop::after{content:"Drop the MIDI file here";position:absolute;inset:8px;border:2px dashed var(--accent);border-radius:8px;display:grid;place-items:center;
   font:italic 400 26px var(--font-display);color:var(--cream);background:color-mix(in srgb,var(--surface) 82%,transparent)}
 
@@ -175,7 +183,7 @@ dialog button{height:30px;padding:0 14px}
     <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x=".5" y=".5" width="23" height="23" rx="6" fill="var(--raised)" stroke="var(--line)"/><rect x="5" y="3" width="5" height="18" fill="var(--accent)"/><path d="M14.5 3v18M19 3v18" stroke="var(--cream)" stroke-opacity=".7"/><rect x="11" y="13.5" width="9.5" height="3" rx="1.5" fill="var(--accent)"/></svg>
     Phrase Aligner</h1>
   <div class="file">
-    <span class="fname" id="fname">Example phrase</span><span class="tag" id="ftag">example</span>
+    <span class="fname" id="fname">No file open</span>
     <label class="filebtn" title="Open a MIDI file, or a session you saved">Open<input type="file" id="file" accept=".mid,.midi,.json,audio/midi,application/json"></label>
     <select id="recent" hidden aria-label="Saved sessions"><option value="">Saved sessions</option></select>
     <button id="save" title="Save this session, to carry on later (Ctrl+S)">Save</button>
@@ -251,7 +259,8 @@ dialog button{height:30px;padding:0 14px}
 
 </aside>
 
-<main id="wrap"><canvas id="cv" aria-label="Two piano rolls: the phrase as played, and the aligned phrase. Under them, when it is on, the aligned notes as a piano score; then the tempo of each beat and how far each note start sits from the grid"></canvas></main>
+<main id="wrap"><canvas id="cv" aria-label="Two piano rolls: the phrase as played, and the aligned phrase. Under them, when it is on, the aligned notes as a piano score; then the tempo of each beat and how far each note start sits from the grid"></canvas>
+  <div id="empty" hidden><div><h2>Open a MIDI phrase</h2><p>Drop a .mid file on the rolls, or open one. A session you saved opens the same way.</p><button id="emptyOpen">Open MIDI file…</button></div></div></main>
 
 <aside class="panel dock" aria-label="Hands, check and score">
   <div class="sec">
@@ -308,7 +317,7 @@ const METERS=[{label:"2/4",num:2,beat:1/4},{label:"3/4",num:3,beat:1/4},{label:"
 const STD=[1/16,1/8,3/16,1/4,3/8,1/2,3/4,1];            // note values as fractions of a whole note
 const TRIP=[1/24,1/12,1/6,1/3];
 const KW=48,RH=28,LH=24,TH=40,DH=22,OH=18;               // key strip width, ruler height, lane header height, tempo lane, drift strip, overview
-const S={notes:[],orig:[],beats:[],meter:2,step:1/16,barOff:0,sel:new Set(),range:null,view:{t0:0,pps:100},playT:0,listen:"after",dot:false,magnet:true,loop:false,ok:new Set(),flags:[],source:null,strength:1,name:"Example phrase",example:true,score:false,paper:true};
+const S={notes:[],orig:[],beats:[],meter:2,step:1/16,barOff:0,sel:new Set(),range:null,view:{t0:0,pps:100},playT:0,listen:"after",dot:false,magnet:true,loop:false,ok:new Set(),flags:[],source:null,strength:1,name:"No file open",score:false,paper:true};
 let nextId=1,undoStack=[],redoStack=[];
 
 /* ---------- time and beats ---------- */
@@ -437,7 +446,7 @@ function flagList(cur){const ul=$("flagList"),had=ul.contains(document.activeEle
     b.append(tile,name,where);b.onclick=()=>{stopPlay();showNote(f.n);refresh();};li.appendChild(b);ul.appendChild(li);});
   if(had&&cur>=0&&ul.children[cur])ul.children[cur].firstChild.focus();}
 function refresh(){
-  NOTA=null;
+  NOTA=null;$("empty").hidden=S.orig.length>0;
   const all=S.notes,vals=lenVals();let on=0,ex=0;for(const n of all){if(startOk(n))on++;if(lenOk(n,vals))ex++;}
   const N=all.length||1;
   $("mStarts").textContent=`${on}/${all.length}`;$("mStartsBar").style.width=(100*on/N)+"%";
@@ -826,11 +835,11 @@ function parseMidi(buf){const d=new DataView(buf);let p=0;
   const sec=tk=>{let t=0,last=0,us=500000;for(const m of tempos){if(m.tick>=tk)break;t+=(m.tick-last)*us/div/1e6;last=m.tick;us=m.us;}return t+(tk-last)*us/div/1e6;};
   const first=Math.min(...raw.map(r=>sec(r.a)));
   return raw.map(r=>({id:nextId++,pitch:r.pitch,t0:sec(r.a)-first+0.5,t1:sec(r.b)-first+0.5,vel:r.vel})).sort((x,y)=>x.t0-y.t0);}
-function load(notes,name,example){stopPlay();loadId++;S.notes=notes;S.orig=notes.map(n=>({...n}));S.name=name;S.example=example;S.ok=new Set();S.source=null;S.sel.clear();S.range=null;S.meter=2;S.step=1/16;$("meter").value=2;syncStep();undoStack=[];redoStack=[];
-  findBeats();S.playT=span()[0]-0.2;$("fname").textContent=name;$("ftag").hidden=!example;fit();refresh();}
+function load(notes,name){stopPlay();loadId++;S.notes=notes;S.orig=notes.map(n=>({...n}));S.name=name;S.ok=new Set();S.source=null;S.sel.clear();S.range=null;S.meter=2;S.step=1/16;$("meter").value=2;syncStep();undoStack=[];redoStack=[];
+  findBeats();S.playT=span()[0]-0.2;$("fname").textContent=name;fit();refresh();}
 async function openFile(f){if(!f)return;
   try{if(/\.json$/i.test(f.name)){let o;try{o=JSON.parse(await f.text());}catch(err){throw new Error("That file is not a Phrase Aligner session.");}loadSession(o);say(`Opened your session with ${S.notes.length} notes.`);return;}
-    const buf=await f.arrayBuffer();load(parseMidi(buf),f.name,false);if(buf.byteLength<3e6)S.source={name:f.name,b64:b64(new Uint8Array(buf))};autosave();
+    const buf=await f.arrayBuffer();load(parseMidi(buf),f.name);if(buf.byteLength<3e6)S.source={name:f.name,b64:b64(new Uint8Array(buf))};autosave();
     say(`Opened ${S.notes.length} notes and found the beats. Press Play to check them.`);
     if(DUET.state==="ready")duetBars(true);}
   catch(err){say(err.message||"That file could not be read as MIDI.");}}
@@ -839,13 +848,13 @@ async function openFile(f){if(!f)return;
 let LOCAL=null,saveTimer=0;
 const baseName=()=>(S.name||"phrase").replace(/\.(mid|midi|json)$/i,"").replace(/\.aligner$/i,"").replace(/[^\w.-]+/g,"_").slice(0,60)||"phrase";
 function b64(bytes){let s="";for(let i=0;i<bytes.length;i+=0x8000)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));return btoa(s);}
-function sessionObj(){return {app:"phrase-aligner",version:1,name:S.name,example:S.example,meter:S.meter,step:S.step,barOff:S.barOff,beats:S.beats,notes:S.notes,orig:S.orig,ok:[...S.ok],source:S.source};}
+function sessionObj(){return {app:"phrase-aligner",version:1,name:S.name,meter:S.meter,step:S.step,barOff:S.barOff,beats:S.beats,notes:S.notes,orig:S.orig,ok:[...S.ok],source:S.source};}
 function loadSession(o){
   if(!o||o.app!=="phrase-aligner"||!Array.isArray(o.notes)||!Array.isArray(o.orig)||!Array.isArray(o.beats)||o.beats.length<2)throw new Error("That file is not a Phrase Aligner session.");
-  stopPlay();loadId++;S.notes=o.notes;S.orig=o.orig;S.beats=o.beats;S.barOff=o.barOff|0;S.meter=METERS[o.meter]?o.meter:2;S.step=+o.step||1/16;S.name=String(o.name||"Session");S.example=!!o.example;
+  stopPlay();loadId++;S.notes=o.notes;S.orig=o.orig;S.beats=o.beats;S.barOff=o.barOff|0;S.meter=METERS[o.meter]?o.meter:2;S.step=+o.step||1/16;S.name=String(o.name||"Session");
   S.ok=new Set(o.ok||[]);S.source=o.source||null;S.sel.clear();S.range=null;undoStack=[];redoStack=[];nextId=1;for(const n of S.notes.concat(S.orig))nextId=Math.max(nextId,n.id+1);
-  $("meter").value=S.meter;syncStep();$("fname").textContent=S.name;$("ftag").hidden=!S.example;S.playT=span()[0]-0.2;fit();refresh();}
-function persist(){clearTimeout(saveTimer);if(S.example)return;try{localStorage.setItem("phrase-aligner-last",JSON.stringify(sessionObj()));}catch(err){}}
+  $("meter").value=S.meter;syncStep();$("fname").textContent=S.name;S.playT=span()[0]-0.2;fit();refresh();}
+function persist(){clearTimeout(saveTimer);if(!S.orig.length)return;try{localStorage.setItem("phrase-aligner-last",JSON.stringify(sessionObj()));}catch(err){}}
 function autosave(){clearTimeout(saveTimer);saveTimer=setTimeout(persist,700);}
 addEventListener("pagehide",persist);
 // The aligned MIDI: every note sits at its place in the bar (ticks), and a tempo for each beat keeps your timing when it plays.
@@ -932,20 +941,6 @@ async function listRecent(){try{const j=await(await fetch("api/sessions")).json(
 async function openSaved(name){try{const r=await fetch("api/session?name="+encodeURIComponent(name)),j=await r.json();if(!r.ok)throw new Error(j.error||("error "+r.status));loadSession(j);say(`Opened ${name}.`);}
   catch(err){say("Could not open it: "+err.message);}}
 
-/* ---------- example: an original 8-bar phrase "played" with drift, jitter and a slow ending ---------- */
-function example(){let s=20261205;const rnd=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
-  const g=()=>(rnd()+rnd()+rnd()-1.5)/1.5;
-  const mel=[[76,0,1],[79,1,1],[84,2,1.5],[83,3.5,.5],[81,4,1],[77,5,1],[74,6,2],[76,8,.5],[77,8.5,.5],[79,9,1],[81,10,1],[79,11,1],[76,12,3],
-    [72,16,1],[76,17,1],[81,18,1.5],[79,19.5,.5],[77,20,1],[81,21,1],[84,22,2],[86,24,.5],[84,24.5,.5],[83,25,1],[79,26,1],[74,27,1],[72,28,4]];
-  const chords=[[48,55,64],[53,60,69],[55,62,71],[48,55,64],[57,64,72],[53,60,69],[55,62,71],[48,55,64]];
-  const sc=[];for(const [p,b,l] of mel)sc.push({p,b,l,v:78+g()*12,rh:1,late:b===18?0.078:0});
-  sc.push({p:73,b:9.03,l:0.07,v:34,rh:1,late:0});                                          // a finger brushing a wrong key
-  chords.forEach((c,bar)=>{const pat=bar===7?[0,1,2,1]:[0,1,2,1,0,1,2,1];pat.forEach((k,i)=>sc.push({p:c[k],b:bar*4+i*0.5,l:bar===7&&i===3?2.5:0.5,v:52+g()*8,rh:0}));});
-  const tempo=b=>{let bpm=94*(1+0.05*Math.sin(b/32*Math.PI*4));if(b>26)bpm*=1-0.28*(b-26)/6;return bpm;};
-  const tAt=b=>{let t=0.6;for(let x=0;x<b;x+=0.125)t+=0.125*60/tempo(x);return t;};
-  return sc.map(n=>{const t0=tAt(n.b)+g()*0.024+(n.rh?0:0.006)+(n.late||0),t1=tAt(n.b+n.l*(n.rh?0.86+0.1*rnd():0.7+0.28*rnd()));
-    return {id:nextId++,pitch:n.p,t0,t1:Math.max(t0+0.05,t1),vel:Math.round(n.v)};}).sort((a,b)=>a.t0-b.t0);}
-
 /* ---------- wiring ---------- */
 for(const id of ["auto","find","half","dbl","shift","starts","tidy","legato","handL","handR","handNone","handSplit","restart"])$(id).onclick=()=>cmd(id);
 $("flagNext").onclick=()=>gotoFlag(1);$("flagPrev").onclick=()=>gotoFlag(-1);$("flagOk").onclick=okFlag;
@@ -960,6 +955,7 @@ $("step").onchange=e=>{S.step=+e.target.value;refresh();};
 $("strength").oninput=e=>{S.strength=+e.target.value/100;$("strengthVal").textContent=e.target.value+"%";};
 function setMagnet(v){S.magnet=v;$("magnet").classList.toggle("on",v);$("magnet").setAttribute("aria-pressed",v);say(v?"Magnet on: dragged notes stick to the grid, beat marks stick to note starts.":"Magnet off: drag freely.");}
 $("magnet").onclick=()=>setMagnet(!S.magnet);
+$("emptyOpen").onclick=()=>$("file").click();
 $("scoreBtn").onclick=$("scoreShow").onclick=()=>setScore(!S.score);
 $("paper").onchange=e=>{S.paper=e.target.checked;savePrefs();draw();};
 $("theme").onchange=e=>setTheme(e.target.value);
@@ -1006,7 +1002,7 @@ function start(saved){
   resize();initLocal();
   try{if(saved&&saved.app){loadSession(saved);return;}}catch(err){}
   try{const j=localStorage.getItem("phrase-aligner-last");if(j){loadSession(JSON.parse(j));say("Reopened where you left off.");return;}}catch(err){}
-  load(example(),"Example phrase",true);
+  load([],"No file open");
 }
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(sessionObj);

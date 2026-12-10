@@ -8,7 +8,7 @@ Nothing is uploaded: the page works on your file inside your browser.
 
 ## What you can do
 
-The page shows two piano rolls on one timeline: the phrase as played (never changes) and the aligned phrase (edit here).
+The page shows two piano rolls on one timeline: the phrase as played (never changes) and the aligned phrase (edit here). It opens empty: open a MIDI file (or drop it on the rolls) to start.
 
 - **Bar lines.** The beats are found from the playing and follow its tempo. Fix them by dragging a beat mark (◆), dragging a beat's point on the tempo line, tapping along, halving or doubling the beats, or shifting bar 1 for a pickup. Time signatures: 2/4, 3/4, 4/4, 6/8, 2/2, 3/8, 9/8, 12/8, 6/4, 3/2, 5/4.
 - **Note starts.** Move starts onto the grid (1/4 to 1/16, triplets), fully or part of the way.
@@ -63,9 +63,19 @@ The weights (`Wayne42/DuET` on Hugging Face) download on first use. They are lic
 | `fonts/` | Bravura, the music font the score lane is engraved with ([SIL Open Font License](fonts/Bravura-OFL.txt)). |
 | `docs/score-view-proposal.html` | The design proposal for the score lane and the light and dark looks. |
 | `tests/check_server.py` | Checks the server: serves, saves, reopens, refuses bad requests, and the DuET route. |
+| `tests/check_units.py` | Checks the helpers: safe names, MIDI uploads, saving, the session list, WSL paths, meters, beats from DuET's score. |
+| `tests/check_page.mjs` | Checks the page in a real browser: opens empty, opens and drops MIDI, refuses a bad file, aligns, undo and redo, Start over, export, save, reopen, every meter and grid, the score lane, the theme, phone and laptop widths. |
+| `tests/fixtures.mjs` | The test phrases, written as MIDI files. |
 
 ```
 python tests/check_server.py
+python tests/check_units.py
+```
+
+The browser checks need Node 18 or later and Playwright (`npm install playwright`, then `npx playwright install chromium`):
+
+```
+node --test tests/check_page.mjs
 ```
 
 ## Not there yet
